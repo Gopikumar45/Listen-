@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Liston - Your Smart To-Do List</title>
+    <script>
+      // Theme management
+      const savedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        document.documentElement.style.colorScheme = 'dark';
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.style.colorScheme = 'light';
+      }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      /* For mobile tap highlight */
+      * {
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1; /* slate-300 */
+        border-radius: 3px;
+      }
+      .dark ::-webkit-scrollbar-thumb {
+        background: #475569; /* slate-600 */
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      
+      /* react-day-picker custom styles for CalendarView */
+      .rdp {
+        width: 100%;
+        margin: 0;
+      }
+      .rdp-month {
+        width: 100%;
+      }
+      .rdp-caption_label {
+        font-weight: 700;
+        color: #1e293b;
+      }
+      .dark .rdp-caption_label {
+        color: #f1f5f9;
+      }
+      .rdp-nav_button {
+        color: #475569;
+        border-radius: 9999px;
+      }
+      .dark .rdp-nav_button {
+        color: #cbd5e1;
+      }
+      .dark .rdp-nav_button:hover {
+        background-color: #334155;
+      }
+      .rdp-table {
+        width: 100%;
+        max-width: 100%;
+        border-spacing: 0;
+      }
+      .rdp-head_cell {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #475569; /* slate-600 */
+        padding: 0.5rem;
+      }
+      .dark .rdp-head_cell {
+        color: #94a3b8; /* slate-400 */
+      }
+      .rdp-cell {
+        text-align: center;
+        padding: 0.25rem;
+      }
+      .rdp-day {
+        width: 100%;
+        aspect-ratio: 1/1;
+        font-size: 0.875rem;
+        border-radius: 9999px;
+        transition: background-color 0.2s, color 0.2s;
+      }
+      .dark .rdp-day {
+          color: #d1d5db; /* gray-300 */
+      }
+      .rdp-day:hover {
+        background-color: #f1f5f9; /* slate-100 */
+      }
+      .dark .rdp-day:hover {
+        background-color: #334155; /* slate-700 */
+      }
+      .rdp-day_today {
+        color: #4f46e5; /* indigo-600 */
+        font-weight: 700;
+      }
+      .dark .rdp-day_today {
+        color: #818cf8; /* indigo-400 */
+      }
+      .rdp-day_selected, .rdp-day_selected:hover {
+        background-color: #4f46e5 !important; /* indigo-600 */
+        color: white !important;
+      }
+      .rdp-day_outside {
+        opacity: 0.3;
+      }
+      /* Custom modifiers */
+      .day-with-todos {
+          position: relative;
+      }
+      .day-with-todos::after {
+          content: '';
+          position: absolute;
+          bottom: 4px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background-color: #4f46e5; /* indigo-600 */
+      }
+      .dark .day-with-todos::after {
+        background-color: #818cf8; /* indigo-400 */
+      }
+      .rdp-day_selected .day-with-todos::after {
+          background-color: white;
+      }
+      .day-with-memories {
+          position: relative;
+      }
+      .day-with-memories::before {
+          content: '';
+          position: absolute;
+          top: 5px;
+          right: 6px;
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background-color: #ec4899; /* pink-500 */
+      }
+      .dark .day-with-memories::before {
+          background-color: #f472b6; /* pink-400 */
+      }
+      .rdp-day_selected .day-with-memories::before {
+          background-color: #fbcfe8;
+      }
+      .day-holiday {
+          font-weight: 700;
+          color: #f97316; /* orange-500 */
+      }
+      .dark .day-holiday {
+          color: #fb923c; /* orange-400 */
+      }
+      .day-sunday {
+        background-color: #fff1f2; /* rose-50 */
+        color: #e11d48; /* rose-600 */
+        font-weight: 600;
+      }
+      .dark .day-sunday {
+        background-color: rgba(136, 19, 55, 0.3);
+        color: #fb7185; /* rose-400 */
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19.0.0-rc.0",
+    "react/": "https://esm.sh/react@19.0.0-rc.0/",
+    "react-dom/client": "https://esm.sh/react-dom@19.0.0-rc.0/client",
+    "react-dom/": "https://esm.sh/react-dom@19.0.0-rc.0/",
+    "framer-motion": "https://esm.sh/framer-motion@11.2.12?deps=react@19.0.0-rc.0",
+    "react-day-picker": "https://esm.sh/react-day-picker@8.10.1?deps=react@19.0.0-rc.0,date-fns@3.6.0",
+    "date-fns": "https://esm.sh/date-fns@3.6.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+</body>
+</html>
