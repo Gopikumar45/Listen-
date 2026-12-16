@@ -8,7 +8,7 @@ export default defineConfig(() => {
     const base = process.env.GITHUB_ACTIONS && repoName && !isUserSite ? `/${repoName}/` : '/';
 
     return {
-      base,
+      base: '/Listen-/'
       server: {
         port: 3000,
         host: '0.0.0.0',
